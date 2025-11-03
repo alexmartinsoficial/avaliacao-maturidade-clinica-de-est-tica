@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz: Sua Clínica Está Perdendo Dinheiro?</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.95;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .welcome-screen {
+            text-align: center;
+        }
+
+        .welcome-screen h2 {
+            font-size: 28px;
+            color: #2d3748;
+            margin-bottom: 20px;
+        }
+
+        .welcome-screen p {
+            color: #4a5568;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        .benefits {
+            background: #f7fafc;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: left;
+        }
+
+        .benefits div {
+            margin: 10px 0;
+            color: #2d3748;
+        }
+
+        .benefits div::before {
+            content: "✅ ";
+            color: #48bb78;
+        }
+
+        .question-screen h2 {
+            color: #2d3748;
+            margin-bottom: 20px;
+            font-size: 20px;
+        }
+
+        .question-number {
+            color: #805ad5;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .options {
+            margin: 20px 0;
+        }
+
+        .option {
+            background: #f7fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 10px 0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .option:hover {
+            border-color: #805ad5;
+            background: #faf5ff;
+            transform: translateX(5px);
+        }
+
+        .option.selected {
+            border-color: #805ad5;
+            background: #faf5ff;
+            box-shadow: 0 4px 12px rgba(128, 90, 213, 0.2);
+        }
+
+        .option input[type="radio"] {
+            display: none;
+        }
+
+        .option label {
+            cursor: pointer;
+            display: block;
+            color: #2d3748;
+            font-size: 15px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 20px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: #e2e8f0;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s ease;
+            border-radius: 10px;
+        }
+
+        .lead-form {
+            margin-top: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #2d3748;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 15px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #805ad5;
+        }
+
+        .result-screen {
+            text-align: center;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 14px;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .badge-essencial { background: #c6f6d5; color: #22543d; }
+        .badge-crescimento { background: #fef3c7; color: #78350f; }
+        .badge-consolidacao { background: #fed7aa; color: #7c2d12; }
+        .badge-avancada { background: #fecaca; color: #7f1d1d; }
+        .badge-lider { background: #e0e7ff; color: #3730a3; }
+
+        .result-screen h2 {
+            color: #2d3748;
+            font-size: 26px;
+            margin-bottom: 15px;
+        }
+
+        .diagnosis {
+            background: #f7fafc;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: left;
+            color: #4a5568;
+        }
+
+        .diagnosis h3 {
+            color: #2d3748;
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+
+        .diagnosis ul {
+            list-style: none;
+            margin: 10px 0;
+        }
+
+        .diagnosis li::before {
+            content: "✅ ";
+            color: #48bb78;
+        }
+
+        .equipment {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 20px 0;
+            text-align: left;
+        }
+
+        .equipment h3 {
+            font-size: 22px;
+            margin-bottom: 15px;
+        }
+
+        .equipment-detail {
+            margin: 10px 0;
+            font-size: 15px;
+        }
+
+        .equipment-detail strong {
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .why-section {
+            background: #faf5ff;
+            border-left: 4px solid #805ad5;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+
+        .why-section h4 {
+            color: #2d3748;
+            margin-bottom: 10px;
+        }
+
+        .why-section ul {
+            list-style: none;
+            color: #4a5568;
+        }
+
+        .why-section li::before {
+            content: "✅ ";
+            color: #805ad5;
+        }
+
+        .cta-box {
+            background: #fff5f5;
+            border: 2px solid #feb2b2;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 20px 0;
+        }
+
+        .cta-box h3 {
+            color: #c53030;
+            font-size: 20px;
+            margin-bottom: 10px;
+        }
+
+        .cta-box p {
+            color: #4a5568;
+            margin: 10px 0;
+        }
+
+        .cta-box ul {
+            list-style: none;
+            margin: 15px 0;
+            color: #2d3748;
+        }
+
+        .cta-box li::before {
+            content: "→ ";
+            color: #c53030;
+            font-weight: bold;
+        }
+
+        .whatsapp-btn {
+            background: #25D366;
+            color: white;
+            text-decoration: none;
+            display: inline-block;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-weight: 600;
+            margin-top: 15px;
+            transition: transform 0.2s ease;
+        }
+
+        .whatsapp-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 20px rgba(37, 211, 102, 0.3);
+        }
+
+        .whatsapp-btn::before {
+            content: "📲 ";
+        }
+
+        .alert {
+            background: #fff5f5;
+            border-left: 4px solid #f56565;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 8px;
+            color: #742a2a;
+            font-size: 14px;
+        }
+
+        .alert::before {
+            content: "⚠️ ";
+            font-weight: bold;
+        }
+
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 20px;
+            }
+            
+            .welcome-screen h2 {
+                font-size: 24px;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚨 Sua Clínica Está Perdendo Dinheiro?</h1>
+            <p>Descubra em 2 minutos qual equipamento vai REALMENTE trazer resultado</p>
+        </div>
+
+        <div class="content">
+            <!-- TELA DE BOAS-VINDAS -->
+            <div class="screen active" id="welcome">
+                <div class="welcome-screen">
+                    <h2>Sua Clínica Está na Fase Errada?</h2>
+                    <p>78% das clínicas que avaliei estavam investindo no equipamento <strong>ERRADO</strong> para a fase delas.</p>
+                    <p>Resultado: dinheiro parado + pacientes indo para a concorrência 💸</p>
+                    
+                    <div class="benefits">
+                        <div>Sem enrolação, direto ao ponto</div>
+                        <div>Baseado em 200+ clínicas avaliadas</div>
+                        <div>Relatório personalizado no final</div>
+                    </div>
+
+                    <button class="btn" onclick="startQuiz()">Começar agora →</button>
+                </div>
+            </div>
+
+            <!-- TELA DE PERGUNTAS -->
+            <div class="screen" id="questions">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressBar"></div>
+                </div>
+                
+                <div class="question-number" id="questionNumber"></div>
+                <div class="question-screen" id="questionContent"></div>
+                
+                <button class="btn" id="nextBtn" onclick="nextQuestion()" disabled>Próxima →</button>
+            </div>
+
+            <!-- TELA DE CAPTURA DE LEAD -->
+            <div class="screen" id="leadCapture">
+                <h2>🎉 Quase lá!</h2>
+                <p>Para gerar seu <strong>Relatório Personalizado de Maturidade</strong>, preciso do seu contato:</p>
+                
+                <form class="lead-form" id="leadForm" onsubmit="return false;">
+                    <div class="form-group">
+                        <label for="name">Nome completo *</label>
+                        <input type="text" id="name" name="name" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="whatsapp">WhatsApp (com DDD) *</label>
+                        <input type="tel" id="whatsapp" name="whatsapp" placeholder="(00) 00000-0000" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="email">Email *</label>
+                        <input type="email" id="email" name="email" required>
+                    </div>
+
+                    <button class="btn" onclick="submitLead()">Ver meu resultado →</button>
+                </form>
+            </div>
+
+            <!-- TELA DE RESULTADO -->
+            <div class="screen" id="result">
+                <div class="result-screen" id="resultContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                number: 1,
+                title: "📊 Quantos pacientes/mês você atende em procedimentos estéticos (facial + corporal)?",
+                options: [
+                    { text: "Até 10 pacientes (estou começando)", value: 1 },
+                    { text: "10 a 30 pacientes (fluxo inicial)", value: 2 },
+                    { text: "30 a 60 pacientes (base estável)", value: 3 },
+                    { text: "60 a 100 pacientes (operação consolidada)", value: 4 },
+                    { text: "Mais de 100 pacientes (alta demanda)", value: 5 }
+                ]
+            },
+            {
+                number: 2,
+                title: "💰 Qual o ticket médio dos seus procedimentos estéticos?",
+                options: [
+                    { text: "Até R$ 400 (procedimentos básicos)", value: 1 },
+                    { text: "R$ 400 a R$ 800 (intermediário)", value: 2 },
+                    { text: "R$ 800 a R$ 1.500 (procedimentos valorizados)", value: 3 },
+                    { text: "R$ 1.500 a R$ 3.000 (alto valor percebido)", value: 4 },
+                    { text: "R$ 3.000 a R$ 7.000 (premium)", value: 5 },
+                    { text: "Acima de R$ 7.000 (luxo)", value: 6 }
+                ]
+            },
+            {
+                number: 3,
+                title: "🎯 Qual a sua MAIOR prioridade para os próximos 6 meses?",
+                options: [
+                    { text: "Atrair mais pacientes e ter retorno rápido", value: 1 },
+                    { text: "Oferecer novos procedimentos acessíveis", value: 2 },
+                    { text: "Aumentar o faturamento por paciente", value: 3 },
+                    { text: "Me diferenciar dos concorrentes da região", value: 4 },
+                    { text: "Me tornar a número 1 do mercado na minha região", value: 5 }
+                ]
+            },
+            {
+                number: 4,
+                title: "🔬 Qual o nível atual de tecnologia da sua clínica?",
+                options: [
+                    { text: "Não tenho equipamentos próprios ainda", value: 1 },
+                    { text: "Tenho 1 equipamento básico", value: 2 },
+                    { text: "Tenho 2 a 3 tecnologias intermediárias", value: 3 },
+                    { text: "Tenho tecnologias avançadas (laser, ultrassom etc.)", value: 4 },
+                    { text: "Tenho portfólio completo e equipe treinada", value: 5 }
+                ]
+            },
+            {
+                number: 5,
+                title: "💵 Quanto você tem disponível para investir em novos equipamentos?",
+                options: [
+                    { text: "Até R$ 30 mil", value: 1 },
+                    { text: "R$ 30 a R$ 60 mil", value: 2 },
+                    { text: "R$ 60 a R$ 100 mil", value: 3 },
+                    { text: "R$ 100 a R$ 150 mil", value: 4 },
+                    { text: "Acima de R$ 150 mil", value: 5 }
+                ]
+            }
+        ];
+
+        let currentQuestion = 0;
+        let answers = [];
+        let totalScore = 0;
+
+        function startQuiz() {
+            showScreen('questions');
+            showQuestion(0);
+        }
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function showQuestion(index) {
+            const q = questions[index];
+            const progress = ((index + 1) / questions.length) * 100;
+            
+            document.getElementById('progressBar').style.width = progress + '%';
+            document.getElementById('questionNumber').textContent = `Pergunta ${q.number} de ${questions.length}`;
+            
+            let html = `<h2>${q.title}</h2><div class="options">`;
+            
+            q.options.forEach((opt, i) => {
+                html += `
+                    <div class="option" onclick="selectOption(${i}, ${opt.value})">
+                        <input type="radio" name="q${index}" id="opt${i}" value="${opt.value}">
+                        <label for="opt${i}">${opt.text}</label>
+                    </div>
+                `;
+            });
+            
+            html += '</div>';
+            document.getElementById('questionContent').innerHTML = html;
+            
+            document.getElementById('nextBtn').disabled = true;
+        }
+
+        function selectOption(optIndex, value) {
+            // Remove seleção anterior
+            document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+            
+            // Adiciona seleção na opção clicada
+            document.querySelectorAll('.option')[optIndex].classList.add('selected');
+            document.getElementById('nextBtn').disabled = false;
+            
+            // Armazena resposta
+            answers[currentQuestion] = value;
+        }
+
+        function nextQuestion() {
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                showQuestion(currentQuestion);
+            } else {
+                // Calcular pontuação
+                totalScore = answers.reduce((sum, val) => sum + val, 0);
+                showScreen('leadCapture');
+            }
+        }
+
+        async function submitLead() {
+            const name = document.getElementById('name').value;
+            const whatsapp = document.getElementById('whatsapp').value;
+            const email = document.getElementById('email').value;
+
+            if (!name || !whatsapp || !email) {
+                alert('Por favor, preencha todos os campos obrigatórios.');
+                return;
+            }
+
+            // Determinar fase
+            const phase = getPhase(totalScore);
+            
+            // Enviar dados para Formspree
+            const formData = {
+                nome: name,
+                whatsapp: whatsapp,
+                email: email,
+                pontuacao: totalScore,
+                fase: phase.name,
+                respostas: answers.join(', ')
+            };
+
+            try {
+                await fetch('https://formspree.io/f/SEU_ID_AQUI', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+            } catch (error) {
+                console.log('Erro ao enviar:', error);
+            }
+
+            // Mostrar resultado
+            showResult(phase, name);
+        }
+
+        function getPhase(score) {
+            if (score <= 8) {
+                return {
+                    name: "Essencial",
+                    badge: "badge-essencial",
+                    title: "Sua clínica está em ESTRUTURAÇÃO",
+                    description: "Você está na fase de validação do negócio. Sua prioridade agora é:",
+                    priorities: [
+                        "Criar fluxo de pacientes consistente",
+                        "Ter retorno rápido e seguro",
+                        "Investir com baixo risco"
+                    ],
+                    equipment: {
+                        name: "Laserterapia de Baixa Potência",
+                        investment: "R$ 7.000",
+                        cost: "R$ 0 (sem insumo)",
+                        priceRange: "R$ 150 a R$ 500",
+                        reasons: [
+                            "Menor investimento do mercado",
+                            "100% de margem líquida (sem insumo)",
+                            "Retorno em 2-3 meses",
+                            "Procedimento de entrada para criar fluxo"
+                        ],
+                        roi: "Retorno em 2-3 meses",
+                        nextPhase: "Quando chegar a 30 pacientes/mês, evolua para Criofrequência."
+                    }
+                };
+            } else if (score <= 12) {
+                return {
+                    name: "Em Crescimento",
+                    badge: "badge-crescimento",
+                    title: "Sua clínica está CRESCENDO",
+                    description: "Você já tem fluxo inicial de pacientes. Sua prioridade agora é:",
+                    priorities: [
+                        "Aumentar ticket médio",
+                        "Agregar tecnologias reconhecidas",
+                        "Criar diferenciação inicial"
+                    ],
+                    equipment: {
+                        name: "Criofrequência de Placas",
+                        investment: "R$ 55.000",
+                        cost: "R$ 0 (sem insumo)",
+                        priceRange: "R$ 250 a R$ 600",
+                        reasons: [
+                            "Alta demanda no mercado",
+                            "Sem custo de insumo = margem alta",
+                            "Ticket médio atrativo",
+                            "Procedimento acessível que aumenta fluxo"
+                        ],
+                        roi: "ROI projetado: 8 a 12 meses",
+                        nextPhase: "Quando atingir ticket médio de R$ 800, evolua para Microagulhamento Robótico."
+                    }
+                };
+            } else if (score <= 16) {
+                return {
+                    name: "Em Consolidação",
+                    badge: "badge-consolidacao",
+                    title: "Sua clínica tem BASE SÓLIDA",
+                    description: "Você tem operação estável. Sua prioridade agora é:",
+                    priorities: [
+                        "Elevar percepção de valor",
+                        "Aumentar ticket médio significativamente",
+                        "Criar diferenciação no mercado"
+                    ],
+                    equipment: {
+                        name: "Microagulhamento Robótico ou Laser de Despigmentação",
+                        investment: "R$ 75.000 a R$ 90.000",
+                        cost: "R$ 0 a R$ 150 por sessão",
+                        priceRange: "R$ 600 a R$ 5.000",
+                        reasons: [
+                            "Elevam ticket médio em 3x",
+                            "Alta demanda e reconhecimento",
+                            "Margem expressiva",
+                            "Diferenciação inicial no mercado"
+                        ],
+                        roi: "ROI projetado: 6 a 10 meses",
+                        nextPhase: "Quando consolidar esses procedimentos, evolua para tecnologias de alta complexidade."
+                    }
+                };
+            } else if (score <= 20) {
+                return {
+                    name: "Avançada",
+                    badge: "badge-avancada",
+                    title: "Sua clínica é RECONHECIDA",
+                    description: "Você tem operação consolidada. Sua prioridade agora é:",
+                    priorities: [
+                        "Fidelizar pacientes de alto valor",
+                        "Criar barreiras para concorrentes",
+                        "Escalar com margem premium"
+                    ],
+                    equipment: {
+                        name: "Laser de Depilação, Ultrassom Microfocado ou Laser Regenera",
+                        investment: "R$ 120.000 a R$ 150.000",
+                        cost: "R$ 0 a R$ 1.100 por sessão",
+                        priceRange: "R$ 60 a R$ 12.000",
+                        reasons: [
+                            "Alta demanda recorrente (depilação = fidelização)",
+                            "Procedimentos de alto valor percebido",
+                            "Margem expressiva",
+                            "Posicionamento premium consolidado"
+                        ],
+                        roi: "ROI projetado: 8 a 14 meses",
+                        nextPhase: "Próxima fase: Tecnologias de barreira de mercado (CO₂ Ultrapulse)."
+                    }
+                };
+            } else {
+                return {
+                    name: "Líder de Mercado",
+                    badge: "badge-lider",
+                    title: "Sua clínica é LÍDER DE MERCADO",
+                    description: "Você está no topo. Sua prioridade agora é:",
+                    priorities: [
+                        "Criar exclusividade inigualável",
+                        "Máxima diferenciação técnica",
+                        "Autoridade e prestígio"
+                    ],
+                    equipment: {
+                        name: "Laser de CO₂ - Ultrapulse e Micro Coring",
+                        investment: "R$ 229.000",
+                        cost: "R$ 0 (sem insumo)",
+                        priceRange: "R$ 1.000 a R$ 3.500",
+                        reasons: [
+                            "Máxima barreira de entrada no mercado",
+                            "Procedimentos de alta complexidade",
+                            "Tecnologia de ponta reconhecida",
+                            "Margem premium + autoridade clínica"
+                        ],
+                        roi: "ROI projetado: 12 a 18 meses",
+                        nextPhase: "Status: Você está no TOP 5% das clínicas do Brasil."
+                    }
+                };
+            }
+        }
+
+        function showResult(phase, name) {
+            const whatsappNumber = "5534999999999"; // COLOQUE SEU NÚMERO AQUI
+            const whatsappMessage = encodeURIComponent(`Oi! Fiz o quiz e meu resultado foi: ${phase.name}. Quero agendar o diagnóstico gratuito.`);
+            const whatsappLink = `https://wa.me/${whatsappNumber}?text=${whatsappMessage}`;
+
+            const html = `
+                <div class="badge ${phase.badge}">${phase.name}</div>
+                <h2>${phase.title}</h2>
+                
+                <div class="diagnosis">
+                    <h3>Diagnóstico:</h3>
+                    <p>${phase.description}</p>
+                    <ul>
+                        ${phase.priorities.map(p => `<li>${p}</li>`).join('')}
+                    </ul>
+                </div>
+
+                <div class="equipment">
+                    <h3>🎯 ${phase.equipment.name}</h3>
+                    <div class="equipment-detail">
+                        <strong>Investimento:</strong> ${phase.equipment.investment}
+                    </div>
+                    <div class="equipment-detail">
+                        <strong>Custo por sessão:</strong> ${phase.equipment.cost}
+                    </div>
+                    <div class="equipment-detail">
+                        <strong>Valor sugerido:</strong> ${phase.equipment.priceRange}
+                    </div>
+                </div>
+
+                <div class="why-section">
+                    <h4>Por que é perfeito para sua fase:</h4>
+                    <ul>
+                        ${phase.equipment.reasons.map(r => `<li>${r}</li>`).join('')}
+                    </ul>
+                    <p style="margin-top: 15px;"><strong>${phase.equipment.roi}</strong></p>
+                    <p style="margin-top: 10px; color: #805ad5;"><strong>${phase.equipment.nextPhase}</strong></p>
+                </div>
+
+                <div class="cta-box">
+                    <h3>🚀 Próximo passo:</h3>
+                    <p>Agende um <strong>diagnóstico estratégico gratuito</strong> para sua clínica.</p>
+                    <p>Vou te mostrar:</p>
+                    <ul>
+                        <li>Plano de implementação personalizado</li>
+                        <li>Estratégia de precificação ideal</li>
+                        <li>Projeção de ROI realista</li>
+                    </ul>
+                    <div class="alert">Apenas 3 vagas disponíveis esta semana.</div>
+                    <a href="${whatsappLink}" class="whatsapp-btn" target="_blank">Falar com especialista no WhatsApp</a>
+                </div>
+            `;
+
+            document.getElementById('resultContent').innerHTML = html;
+            showScreen('result');
+        }
+    </script>
+</body>
+</html>
